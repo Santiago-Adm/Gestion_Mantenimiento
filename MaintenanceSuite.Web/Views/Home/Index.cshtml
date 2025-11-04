@@ -1,0 +1,228 @@
+﻿@model DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="container-fluid py-4">
+    <!-- KPIs Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-gradient-primary text-white h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-2 font-weight-bold opacity-8">Total Mototaxis</h6>
+                            <h2 class="mb-0 font-weight-bold">@Model.TotalMototaxis</h2>
+                        </div>
+                        <div class="icon-shape bg-white text-dark rounded-circle shadow-sm p-2">
+                            <i class="fas fa-taxi fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-gradient-success text-white h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-2 font-weight-bold opacity-8">Mantenimientos Este Mes</h6>
+                            <h2 class="mb-0 font-weight-bold">@Model.MantenimientosMesActual</h2>
+                        </div>
+                        <div class="icon-shape bg-white text-dark rounded-circle shadow-sm p-2">
+                            <i class="fas fa-wrench fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-gradient-warning text-white h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-2 font-weight-bold opacity-8">Reportes Pendientes</h6>
+                            <h2 class="mb-0 font-weight-bold">@Model.ReportesPendientes</h2>
+                        </div>
+                        <div class="icon-shape bg-white text-dark rounded-circle shadow-sm p-2">
+                            <i class="fas fa-clipboard-list fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="card bg-gradient-info text-white h-100">
+                <div class="card-body p-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <h6 class="text-uppercase mb-2 font-weight-bold opacity-8">Técnicos Disponibles</h6>
+                            <h2 class="mb-0 font-weight-bold">@Model.TecnicosDisponibles</h2>
+                        </div>
+                        <div class="icon-shape bg-white text-dark rounded-circle shadow-sm p-2">
+                            <i class="fas fa-users fa-2x"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alertas y Gráficos -->
+    <div class="row g-3">
+        <!-- Alertas de Mantenimiento -->
+        <div class="col-lg-4">
+            @await Component.InvokeAsync("AlertasMantenimiento")
+        </div>
+
+        <!-- Gráficos -->
+        <div class="col-lg-8">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-transparent py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Mantenimientos por Tipo</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container" style="position: relative; height:250px;">
+                                <canvas id="mantenimientosPorTipo"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-transparent py-3">
+                            <h6 class="m-0 font-weight-bold text-primary">Reportes por Gravedad</h6>
+                        </div>
+                        <div class="card-body">
+                            <div class="chart-container" style="position: relative; height:250px;">
+                                <canvas id="reportesPorGravedad"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <style>
+        .bg-gradient-primary {
+            background: linear-gradient(87deg, #5e72e4 0, #825ee4 100%) !important;
+        }
+        .bg-gradient-success {
+            background: linear-gradient(87deg, #2dce89 0, #2dcecc 100%) !important;
+        }
+        .bg-gradient-warning {
+            background: linear-gradient(87deg, #fb6340 0, #fbb140 100%) !important;
+        }
+        .bg-gradient-info {
+            background: linear-gradient(87deg, #11cdef 0, #1171ef 100%) !important;
+        }
+        .icon-shape {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+        }
+        .card {
+            border: 0;
+            box-shadow: 0 0 2rem 0 rgba(136, 152, 170, .15);
+        }
+        .card-header {
+            border-bottom: 1px solid rgba(0,0,0,.05);
+        }
+        .opacity-8 {
+            opacity: .8;
+        }
+        .chart-container {
+            margin: 0 auto;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/lib/chart.js/chart.umd.js"></script>
+    <script>
+        // Configuración común de Chart.js
+        Chart.defaults.font.family = "'Nunito', 'sans-serif'";
+        Chart.defaults.color = '#666';
+
+        // Datos para los gráficos
+        const mantenimientosData = @Json.Serialize(Model.MantenimientosPorTipo);
+        const reportesData = @Json.Serialize(Model.ReportesPorGravedad);
+
+        // Gráfico de dona para mantenimientos
+        new Chart(document.getElementById('mantenimientosPorTipo'), {
+            type: 'doughnut',
+            data: {
+                labels: mantenimientosData.map(d => d.label),
+                datasets: [{
+                    data: mantenimientosData.map(d => d.value),
+                    backgroundColor: mantenimientosData.map(d => d.color),
+                    borderWidth: 2,
+                    borderColor: '#fff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                cutout: '70%',
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            padding: 20,
+                            usePointStyle: true
+                        }
+                    }
+                }
+            }
+        });
+
+        // Gráfico de barras horizontales para reportes
+        new Chart(document.getElementById('reportesPorGravedad'), {
+            type: 'bar',
+            data: {
+                labels: reportesData.map(d => d.label),
+                datasets: [{
+                    data: reportesData.map(d => d.value),
+                    backgroundColor: reportesData.map(d => d.color),
+                    borderWidth: 0,
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            precision: 0
+                        }
+                    },
+                    y: {
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+}

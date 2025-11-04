@@ -1,0 +1,68 @@
+@model MaintenanceSuite.Web.DTOs.MototaxiDTO
+@using MaintenanceSuite.Domain.Enums
+
+@{
+    ViewData["Title"] = "Detalles de Mototaxi";
+}
+
+<div class="container-fluid py-4">
+    <div class="card">
+        <div class="card-body">
+            <h1 class="card-title">Detalles de Mototaxi</h1>
+            <hr />
+
+            <div class="row">
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Placa)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.Placa)</dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Marca)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.Marca)</dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Modelo)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.Modelo)</dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Año)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.Año)</dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Kilometraje)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.Kilometraje)</dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Estado)</dt>
+                        <dd class="col-sm-8">
+                            @{
+                                var badgeClass = Model.Estado switch
+                                {
+                                    EstadoMototaxi.Activo => "bg-success",
+                                    EstadoMototaxi.EnMantenimiento => "bg-warning",
+                                    EstadoMototaxi.Inactivo => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @badgeClass">@Model.Estado</span>
+                        </dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.NombrePropietario)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.NombrePropietario)</dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.FechaRegistro)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.FechaRegistro)</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="mt-3">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+            </div>
+        </div>
+    </div>
+</div>

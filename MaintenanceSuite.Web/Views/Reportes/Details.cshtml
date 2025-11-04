@@ -1,0 +1,130 @@
+@model MaintenanceSuite.Web.DTOs.ReporteDTO
+@using MaintenanceSuite.Domain.Enums
+
+@{
+    ViewData["Title"] = "Detalles del Reporte";
+}
+
+<div class="container-fluid py-4">
+    <div class="card">
+        <div class="card-header">
+            <div class="d-flex justify-content-between align-items-center">
+                <h1 class="card-title mb-0">@Model.Titulo</h1>
+                @{
+                    var badgeClass = Model.Gravedad switch
+                    {
+                        GravedadReporte.Baja => "bg-success",
+                        GravedadReporte.Media => "bg-warning",
+                        GravedadReporte.Alta => "bg-danger",
+                        GravedadReporte.Critica => "bg-danger text-white",
+                        _ => "bg-secondary"
+                    };
+                }
+                <div>
+                    <span class="badge @badgeClass">@Model.Gravedad</span>
+                    <span class="badge bg-info ms-2">@Model.Estado</span>
+                </div>
+            </div>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.FechaReporte)</dt>
+                        <dd class="col-sm-8">@Html.DisplayFor(model => model.FechaReporte)</dd>
+
+                        <dt class="col-sm-4">Mototaxi</dt>
+                        <dd class="col-sm-8">@Model.MototaxiPlaca</dd>
+
+                        <dt class="col-sm-4">Propietario</dt>
+                        <dd class="col-sm-8">@Model.PropietarioNombre</dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">Técnico Asignado</dt>
+                        <dd class="col-sm-8">
+                            @if (!string.IsNullOrEmpty(Model.TecnicoNombre))
+                            {
+                                <span>@Model.TecnicoNombre</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">Sin asignar</span>
+                            }
+                        </dd>
+
+                        @if (Model.MantenimientoId.HasValue)
+                        {
+                            <dt class="col-sm-4">Mantenimiento</dt>
+                            <dd class="col-sm-8">
+                                <a asp-controller="Mantenimientos" asp-action="Details" asp-route-id="@Model.MantenimientoId"
+                                   class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-tools"></i> Ver mantenimiento
+                                </a>
+                            </dd>
+                        }
+                    </dl>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h4>Descripción</h4>
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <p class="white-space-pre-line mb-0">@Model.Descripcion</p>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.Fotos.Any())
+            {
+                <div class="mt-4">
+                    <h4>Fotos del Reporte</h4>
+                    <div class="row g-3">
+                        @foreach (var foto in Model.Fotos)
+                        {
+                            <div class="col-md-3">
+                                <a href="~/@foto" data-lightbox="reporte-fotos" data-title="Foto del reporte">
+                                    <img src="~/@foto" class="img-fluid rounded" alt="Foto del reporte">
+                                </a>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+
+            <div class="mt-4">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/lib/lightbox2/css/lightbox.min.css" rel="stylesheet" />
+    <style>
+        .white-space-pre-line {
+            white-space: pre-line;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/lib/lightbox2/js/lightbox.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            lightbox.option({
+                'resizeDuration': 200,
+                'wrapAround': true,
+                'albumLabel': "Imagen %1 de %2"
+            });
+        });
+    </script>
+}

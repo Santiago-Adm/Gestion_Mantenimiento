@@ -1,0 +1,72 @@
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
+using MaintenanceSuite.Domain.Interfaces;
+using MaintenanceSuite.Web.Models;
+
+namespace MaintenanceSuite.Web.Controllers
+{
+    [Authorize]
+    public class HomeController : Controller
+    {
+        private readonly IUnitOfWork _unitOfWork;
+
+        public HomeController(IUnitOfWork unitOfWork)
+        {
+            _unitOfWork = unitOfWork;
+        }
+
+        public async Task<IActionResult> Index()
+        {
+            var kpis = new DashboardViewModel();
+
+            // Obtener KPIs básicos
+            kpis.TotalMototaxis = await _unitOfWork.Mototaxis.CountAsync();
+            kpis.MantenimientosMesActual = await _unitOfWork.Mantenimientos.CountAsync(m => 
+                m.FechaProgramada.Month == DateTime.Now.Month && 
+                m.FechaProgramada.Year == DateTime.Now.Year);
+            kpis.ReportesPendientes = await _unitOfWork.Reportes.CountAsync(r => 
+                r.Estado == Domain.Enums.EstadoReporte.Abierto ||
+                r.Estado == Domain.Enums.EstadoReporte.EnProceso);
+            kpis.TecnicosDisponibles = await _unitOfWork.Tecnicos.CountAsync(t => t.Disponible);
+
+            // Obtener datos para el gráfico de mantenimientos
+            var mantenimientos = await _unitOfWork.Mantenimientos.GetAllAsync();
+            kpis.MantenimientosPorTipo = mantenimientos
+                .GroupBy(m => m.Tipo)
+                .Select(g => new ChartDataItem
+                {
+                    Label = g.Key.ToString(),
+                    Value = g.Count(),
+                    Color = g.Key == Domain.Enums.TipoMantenimiento.Preventivo ? "#28a745" : "#dc3545"
+                })
+                .ToList();
+
+            // Obtener datos para el gráfico de reportes
+            var reportes = await _unitOfWork.Reportes.GetAllAsync();
+            kpis.ReportesPorGravedad = reportes
+                .GroupBy(r => r.Gravedad)
+                .Select(g => new ChartDataItem
+                {
+                    Label = g.Key.ToString(),
+                    Value = g.Count(),
+                    Color = g.Key switch
+                    {
+                        Domain.Enums.GravedadReporte.Baja => "#28a745",
+                        Domain.Enums.GravedadReporte.Media => "#ffc107",
+                        Domain.Enums.GravedadReporte.Alta => "#dc3545",
+                        Domain.Enums.GravedadReporte.Critica => "#6610f2",
+                        _ => "#6c757d"
+                    }
+                })
+                .ToList();
+
+            return View(kpis);
+        }
+
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            return View();
+        }
+    }
+}

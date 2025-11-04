@@ -1,0 +1,57 @@
+@model List<MaintenanceSuite.Web.Models.AlertaMantenimientoViewModel>
+
+@if (Model.Any())
+{
+    <div class="card">
+        <div class="card-header bg-warning text-dark">
+            <h5 class="card-title mb-0">
+                <i class="fas fa-bell"></i> Alertas de Mantenimiento
+            </h5>
+        </div>
+        <div class="card-body p-0">
+            <div class="list-group list-group-flush">
+                @foreach (var alerta in Model)
+                {
+                    <div class="list-group-item">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="mb-1">@alerta.MototaxiPlaca</h6>
+                                <small class="text-muted">
+                                    <i class="fas fa-calendar"></i> @alerta.FechaProgramada.ToString("dd/MM/yyyy")
+                                    (@alerta.Tipo)
+                                </small>
+                            </div>
+                            @{
+                                var badgeClass = alerta.DiasRestantes switch
+                                {
+                                    0 => "bg-danger",
+                                    1 => "bg-warning",
+                                    _ => "bg-info"
+                                };
+                            }
+                            <span class="badge @badgeClass">
+                                @if (alerta.DiasRestantes == 0)
+                                {
+                                    <text>Hoy</text>
+                                }
+                                else if (alerta.DiasRestantes == 1)
+                                {
+                                    <text>Mañana</text>
+                                }
+                                else
+                                {
+                                    <text>@alerta.DiasRestantes días</text>
+                                }
+                            </span>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="card-footer text-end">
+            <a asp-controller="Mantenimientos" asp-action="Index" class="btn btn-sm btn-warning">
+                <i class="fas fa-list"></i> Ver todos
+            </a>
+        </div>
+    </div>
+}

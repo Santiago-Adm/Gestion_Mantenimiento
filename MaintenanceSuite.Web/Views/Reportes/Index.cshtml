@@ -1,0 +1,153 @@
+@model X.PagedList.IPagedList<MaintenanceSuite.Web.DTOs.ReporteDTO>
+@using X.PagedList.Mvc.Core
+@using MaintenanceSuite.Domain.Enums
+
+@{
+    ViewData["Title"] = "Reportes";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Reportes</h1>
+    </div>
+
+    <div class="card mb-4">
+        <div class="card-body">
+            <form asp-action="Index" method="get" class="row g-3">
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label class="form-label">Gravedad</label>
+                        <select name="gravedades" class="form-select" multiple asp-items="ViewBag.Gravedades">
+                        </select>
+                        <small class="text-muted">Puede seleccionar múltiples opciones</small>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="form-group">
+                        <label class="form-label">Estado</label>
+                        <select name="estados" class="form-select" multiple asp-items="ViewBag.Estados">
+                        </select>
+                        <small class="text-muted">Puede seleccionar múltiples opciones</small>
+                    </div>
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <div class="form-group w-100">
+                        <button type="submit" class="btn btn-primary w-100">
+                            <i class="bi bi-search"></i> Filtrar
+                        </button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        @{
+                            var badgeClass = item.Gravedad switch
+                            {
+                                GravedadReporte.Baja => "bg-success",
+                                GravedadReporte.Media => "bg-warning",
+                                GravedadReporte.Alta => "bg-danger",
+                                GravedadReporte.Critica => "bg-danger text-white",
+                                _ => "bg-secondary"
+                            };
+                        }
+                        <span class="badge @badgeClass">@item.Gravedad</span>
+                        <span class="badge bg-info">@item.Estado</span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title">@item.Titulo</h5>
+                        <p class="card-text text-truncate">@item.Descripcion</p>
+                        <div class="mb-2">
+                            <small class="text-muted">
+                                <i class="bi bi-calendar"></i> @item.FechaReporte.ToString("dd/MM/yyyy HH:mm")
+                            </small>
+                        </div>
+                        <div class="mb-2">
+                            <small class="text-muted">
+                                <i class="bi bi-truck"></i> @item.MototaxiPlaca - @item.PropietarioNombre
+                            </small>
+                        </div>
+                        @if (!string.IsNullOrEmpty(item.TecnicoNombre))
+                        {
+                            <div class="mb-2">
+                                <small class="text-muted">
+                                    <i class="bi bi-person-gear"></i> @item.TecnicoNombre
+                                </small>
+                            </div>
+                        }
+                        @if (item.Fotos.Any())
+                        {
+                            <div class="row g-2 mb-2">
+                                @foreach (var foto in item.Fotos.Take(4))
+                                {
+                                    <div class="col-3">
+                                        <img src="~/@foto" class="img-thumbnail" alt="Foto reporte" />
+                                    </div>
+                                }
+                                @if (item.Fotos.Count > 4)
+                                {
+                                    <div class="col-3 position-relative">
+                                        <div class="badge bg-secondary position-absolute top-50 start-50 translate-middle">
+                                            +@(item.Fotos.Count - 4)
+                                        </div>
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <div class="card-footer">
+                        <div class="btn-group w-100" role="group">
+                            <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm">
+                                <i class="bi bi-eye"></i> Ver
+                            </a>
+                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary btn-sm">
+                                <i class="bi bi-pencil"></i> Editar
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (Model.PageCount > 1)
+    {
+        <div class="d-flex justify-content-center mt-4">
+            @Html.PagedListPager(Model, page => Url.Action("Index", 
+                new { page, gravedades = ViewBag.SelectedGravedades, estados = ViewBag.SelectedEstados }))
+        </div>
+    }
+</div>
+
+@section Styles {
+    <link href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/lib/lightbox2/css/lightbox.min.css" rel="stylesheet" />
+    <style>
+        .pagination {
+            margin-bottom: 0;
+        }
+        .pagination > li > a {
+            padding: 6px 12px;
+        }
+    </style>
+}
+
+@section Scripts {
+    <script src="~/lib/lightbox2/js/lightbox.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            // Inicializar lightbox
+            lightbox.option({
+                'resizeDuration': 200,
+                'wrapAround': true,
+                'albumLabel': "Imagen %1 de %2"
+            });
+        });
+    </script>
+}

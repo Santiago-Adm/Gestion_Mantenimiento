@@ -1,0 +1,95 @@
+@model MaintenanceSuite.Web.DTOs.MantenimientoDTO
+@using MaintenanceSuite.Domain.Enums
+
+@{
+    ViewData["Title"] = "Eliminar Mantenimiento";
+}
+
+<div class="container-fluid py-4">
+    <div class="card">
+        <div class="card-header bg-danger text-white">
+            <h2 class="card-title">@ViewData["Title"]</h2>
+        </div>
+        <div class="card-body">
+            <div class="alert alert-warning">
+                <h4 class="alert-heading">¿Está seguro de eliminar este mantenimiento?</h4>
+                <p class="mb-0">Esta acción no se puede deshacer.</p>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Tipo)</dt>
+                        <dd class="col-sm-8">
+                            @{
+                                var badgeClass = Model.Tipo switch
+                                {
+                                    TipoMantenimiento.Preventivo => "bg-success",
+                                    TipoMantenimiento.Correctivo => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @badgeClass">@Model.Tipo</span>
+                        </dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.MototaxiPlaca)</dt>
+                        <dd class="col-sm-8">@Model.MototaxiPlaca</dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.TecnicoNombre)</dt>
+                        <dd class="col-sm-8">@Model.TecnicoNombre</dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.FechaProgramada)</dt>
+                        <dd class="col-sm-8">@Model.FechaProgramada.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Estado)</dt>
+                        <dd class="col-sm-8">
+                            @{
+                                var estadoBadgeClass = Model.Estado switch
+                                {
+                                    EstadoMantenimiento.Programado => "bg-info",
+                                    EstadoMantenimiento.EnProceso => "bg-warning",
+                                    EstadoMantenimiento.Completado => "bg-success",
+                                    EstadoMantenimiento.Cancelado => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @estadoBadgeClass">@Model.Estado</span>
+                        </dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Costo)</dt>
+                        <dd class="col-sm-8">S/ @Model.Costo.ToString("N2")</dd>
+                    </dl>
+                </div>
+            </div>
+
+            @if (!string.IsNullOrEmpty(Model.Observaciones))
+            {
+                <div class="mt-4">
+                    <h4>Observaciones</h4>
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <p class="mb-0">@Model.Observaciones</p>
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <form asp-action="Delete" class="mt-4">
+                <input type="hidden" asp-for="Id" />
+                <button type="submit" class="btn btn-danger">
+                    <i class="bi bi-trash"></i> Eliminar
+                </button>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet" />
+}

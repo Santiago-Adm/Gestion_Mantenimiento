@@ -1,0 +1,224 @@
+@model MaintenanceSuite.Web.DTOs.CreateMantenimientoDTO
+@using MaintenanceSuite.Domain.Enums
+
+@{
+    ViewData["Title"] = "Nuevo Mantenimiento";
+}
+
+<div class="container-fluid py-4">
+    <div class="card">
+        <div class="card-body">
+            <h1 class="card-title">Nuevo Mantenimiento</h1>
+            <hr />
+
+            <form asp-action="Create" class="row g-3" enctype="multipart/form-data" id="mantenimientoForm">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="MototaxiId" class="control-label"></label>
+                        <select asp-for="MototaxiId" class="form-select" asp-items="ViewBag.Mototaxis">
+                            <option value="">-- Seleccione una mototaxi --</option>
+                        </select>
+                        <span asp-validation-for="MototaxiId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="TecnicoId" class="control-label"></label>
+                        <select asp-for="TecnicoId" class="form-select" asp-items="ViewBag.Tecnicos">
+                            <option value="">-- Seleccione un técnico --</option>
+                        </select>
+                        <span asp-validation-for="TecnicoId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-group">
+                        <label class="control-label">Tipo de Mantenimiento</label>
+                        <div class="btn-group w-100" role="group">
+                            @foreach (var tipo in Enum.GetValues<TipoMantenimiento>())
+                            {
+                                <input type="radio" class="btn-check" name="Tipo" value="@((int)tipo)" 
+                                       id="tipo_@(tipo)" @(tipo == TipoMantenimiento.Preventivo ? "checked" : "")>
+                                <label class="btn btn-outline-primary" for="tipo_@(tipo)">@tipo</label>
+                            }
+                        </div>
+                        <span asp-validation-for="Tipo" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="FechaProgramada" class="control-label"></label>
+                        <input asp-for="FechaProgramada" class="form-control datepicker" type="date" />
+                        <span asp-validation-for="FechaProgramada" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="Costo" class="control-label"></label>
+                        <div class="input-group">
+                            <span class="input-group-text">S/</span>
+                            <input asp-for="Costo" class="form-control" type="number" step="0.01" />
+                        </div>
+                        <span asp-validation-for="Costo" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-group">
+                        <label asp-for="Observaciones" class="control-label"></label>
+                        <textarea asp-for="Observaciones" class="form-control" rows="3"></textarea>
+                        <span asp-validation-for="Observaciones" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div id="seccionReporte" class="col-12 d-none">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h4>Reporte de Falla</h4>
+                            <hr />
+
+                            <div class="row g-3">
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label asp-for="Reporte.Titulo" class="control-label"></label>
+                                        <input asp-for="Reporte.Titulo" class="form-control" />
+                                        <span asp-validation-for="Reporte.Titulo" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <div class="col-12">
+                                    <div class="form-group">
+                                        <label asp-for="Reporte.Descripcion" class="control-label"></label>
+                                        <textarea asp-for="Reporte.Descripcion" class="form-control" rows="3"></textarea>
+                                        <span asp-validation-for="Reporte.Descripcion" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Reporte.Gravedad" class="control-label"></label>
+                                        <select asp-for="Reporte.Gravedad" class="form-select" asp-items="ViewBag.Gravedades">
+                                            <option value="">-- Seleccione la gravedad --</option>
+                                        </select>
+                                        <span asp-validation-for="Reporte.Gravedad" class="text-danger"></span>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label asp-for="Reporte.Fotos" class="control-label"></label>
+                                        <input type="file" asp-for="Reporte.Fotos" class="form-control" 
+                                               accept=".jpg,.jpeg,.png" multiple id="fotoInput" />
+                                        <small class="text-muted">Máximo 5MB por archivo. Formatos: JPG, PNG</small>
+                                        <div id="previewContainer" class="mt-2 row g-2"></div>
+                                        <div id="errorContainer" class="text-danger"></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary" id="submitButton">
+                            <i class="bi bi-save"></i> Guardar
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function () {
+            // Manejar visibilidad de la sección de reporte
+            $('input[name="Tipo"]').change(function() {
+                const isCorrectivo = $(this).val() === '@((int)TipoMantenimiento.Correctivo)';
+                $('#seccionReporte').toggleClass('d-none', !isCorrectivo);
+                
+                if (!isCorrectivo) {
+                    // Limpiar campos del reporte
+                    $('#Reporte_Titulo, #Reporte_Descripcion').val('');
+                    $('#Reporte_Gravedad').prop('selectedIndex', 0);
+                    $('#fotoInput').val('');
+                    $('#previewContainer').empty();
+                }
+            });
+
+            // Preview de imágenes
+            $('#fotoInput').change(function(e) {
+                const files = e.target.files;
+                $('#previewContainer').empty();
+                $('#errorContainer').empty();
+
+                if (files.length > 0) {
+                    // Validar archivos
+                    const formData = new FormData();
+                    for (let i = 0; i < files.length; i++) {
+                        formData.append('files', files[i]);
+                    }
+
+                    $.ajax({
+                        url: '@Url.Action("ValidateFiles")',
+                        type: 'GET',
+                        data: formData,
+                        processData: false,
+                        contentType: false,
+                        success: function(response) {
+                            if (!response.isValid) {
+                                $('#errorContainer').html(response.errors.join('<br/>'));
+                                $('#fotoInput').val('');
+                                return;
+                            }
+
+                            // Mostrar previews
+                            for (let i = 0; i < files.length; i++) {
+                                const file = files[i];
+                                const reader = new FileReader();
+
+                                reader.onload = function(e) {
+                                    const preview = `
+                                        <div class="col-md-3">
+                                            <img src="${e.target.result}" class="img-thumbnail" alt="Preview">
+                                        </div>`;
+                                    $('#previewContainer').append(preview);
+                                }
+
+                                reader.readAsDataURL(file);
+                            }
+                        }
+                    });
+                }
+            });
+
+            // Validación del formulario
+            $('#mantenimientoForm').submit(function(e) {
+                const isCorrectivo = $('input[name="Tipo"]:checked').val() === '@((int)TipoMantenimiento.Correctivo)';
+                
+                if (isCorrectivo) {
+                    const titulo = $('#Reporte_Titulo').val();
+                    const descripcion = $('#Reporte_Descripcion').val();
+                    const gravedad = $('#Reporte_Gravedad').val();
+
+                    if (!titulo || !descripcion || !gravedad) {
+                        e.preventDefault();
+                        alert('Por favor complete todos los campos del reporte.');
+                        return false;
+                    }
+                }
+            });
+        });
+    </script>
+}

@@ -1,0 +1,124 @@
+@model PaginatedList<MaintenanceSuite.Web.DTOs.MantenimientoDTO>
+@using MaintenanceSuite.Domain.Enums
+
+@{
+    ViewData["Title"] = "Mantenimientos";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>@ViewData["Title"]</h1>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-lg"></i> Nuevo Mantenimiento
+        </a>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Tipo</th>
+                            <th>Mototaxi</th>
+                            <th>Técnico</th>
+                            <th>Fecha Programada</th>
+                            <th>Fecha Realizada</th>
+                            <th>Estado</th>
+                            <th>Costo</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            <tr>
+                                <td>
+                                    @{
+                                        var badgeClass = item.Tipo switch
+                                        {
+                                            TipoMantenimiento.Preventivo => "bg-success",
+                                            TipoMantenimiento.Correctivo => "bg-danger",
+                                            _ => "bg-secondary"
+                                        };
+                                    }
+                                    <span class="badge @badgeClass">@item.Tipo</span>
+                                </td>
+                                <td>@item.MototaxiPlaca</td>
+                                <td>@item.TecnicoNombre</td>
+                                <td>@item.FechaProgramada.ToString("dd/MM/yyyy")</td>
+                                <td>
+                                    @if (item.FechaRealizada.HasValue)
+                                    {
+                                        @item.FechaRealizada.Value.ToString("dd/MM/yyyy")
+                                    }
+                                </td>
+                                <td>
+                                    @{
+                                        var estadoBadgeClass = item.Estado switch
+                                        {
+                                            EstadoMantenimiento.Programado => "bg-info",
+                                            EstadoMantenimiento.EnProceso => "bg-warning",
+                                            EstadoMantenimiento.Completado => "bg-success",
+                                            EstadoMantenimiento.Cancelado => "bg-danger",
+                                            _ => "bg-secondary"
+                                        };
+                                    }
+                                    <span class="badge @estadoBadgeClass">@item.Estado</span>
+                                </td>
+                                <td>S/ @item.Costo.ToString("N2")</td>
+                                <td>
+                                    <div class="btn-group" role="group">
+                                        <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-primary btn-sm rounded-circle" title="Editar">
+                                            <i class="bi bi-pencil"></i>Ed
+                                        </a>
+                                        <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-info btn-sm rounded-circle" title="Detalles">
+                                            <i class="bi bi-eye"></i>De
+                                        </a>
+                                        <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-danger btn-sm rounded-circle" title="Eliminar">
+                                            <i class="bi bi-trash"></i>El
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            @if (Model.TotalPages > 1)
+            {
+                <div class="d-flex justify-content-center mt-4">
+                    <nav aria-label="Page navigation">
+                        <ul class="pagination">
+                            @if (Model.HasPreviousPage)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageIndex - 1)">Anterior</a>
+                                </li>
+                            }
+
+                            @for (var i = 1; i <= Model.TotalPages; i++)
+                            {
+                                <li class="page-item @(i == Model.PageIndex ? "active" : "")">
+                                    <a class="page-link" asp-action="Index" asp-route-page="@i">@i</a>
+                                </li>
+                            }
+
+                            @if (Model.HasNextPage)
+                            {
+                                <li class="page-item">
+                                    <a class="page-link" asp-action="Index" asp-route-page="@(Model.PageIndex + 1)">Siguiente</a>
+                                </li>
+                            }
+                        </ul>
+                    </nav>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet" />
+}

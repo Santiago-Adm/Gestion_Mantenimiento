@@ -1,0 +1,158 @@
+@model MaintenanceSuite.Web.DTOs.MantenimientoDTO
+@using MaintenanceSuite.Domain.Enums
+
+@{
+    ViewData["Title"] = "Detalles del Mantenimiento";
+}
+
+<div class="container-fluid py-4">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">@ViewData["Title"]</h2>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Tipo)</dt>
+                        <dd class="col-sm-8">
+                            @{
+                                var badgeClass = Model.Tipo switch
+                                {
+                                    TipoMantenimiento.Preventivo => "bg-success",
+                                    TipoMantenimiento.Correctivo => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @badgeClass">@Model.Tipo</span>
+                        </dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.MototaxiPlaca)</dt>
+                        <dd class="col-sm-8">@Model.MototaxiPlaca</dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.TecnicoNombre)</dt>
+                        <dd class="col-sm-8">@Model.TecnicoNombre</dd>
+                    </dl>
+                </div>
+                <div class="col-md-6">
+                    <dl class="row">
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.FechaProgramada)</dt>
+                        <dd class="col-sm-8">@Model.FechaProgramada.ToString("dd/MM/yyyy")</dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.FechaRealizada)</dt>
+                        <dd class="col-sm-8">
+                            @if (Model.FechaRealizada.HasValue)
+                            {
+                                @Model.FechaRealizada.Value.ToString("dd/MM/yyyy")
+                            }
+                        </dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Estado)</dt>
+                        <dd class="col-sm-8">
+                            @{
+                                var estadoBadgeClass = Model.Estado switch
+                                {
+                                    EstadoMantenimiento.Programado => "bg-info",
+                                    EstadoMantenimiento.EnProceso => "bg-warning",
+                                    EstadoMantenimiento.Completado => "bg-success",
+                                    EstadoMantenimiento.Cancelado => "bg-danger",
+                                    _ => "bg-secondary"
+                                };
+                            }
+                            <span class="badge @estadoBadgeClass">@Model.Estado</span>
+                        </dd>
+
+                        <dt class="col-sm-4">@Html.DisplayNameFor(model => model.Costo)</dt>
+                        <dd class="col-sm-8">S/ @Model.Costo.ToString("N2")</dd>
+                    </dl>
+                </div>
+            </div>
+
+            <div class="mt-4">
+                <h4>Observaciones</h4>
+                <div class="card bg-light">
+                    <div class="card-body">
+                        <p class="mb-0">@Model.Observaciones</p>
+                    </div>
+                </div>
+            </div>
+
+            @if (Model.Reporte != null)
+            {
+                <div class="mt-4">
+                    <h4>Reporte Asociado</h4>
+                    <div class="card">
+                        <div class="card-body">
+                            <dl class="row">
+                                <dt class="col-sm-2">Título</dt>
+                                <dd class="col-sm-10">@Model.Reporte.Titulo</dd>
+
+                                <dt class="col-sm-2">Descripción</dt>
+                                <dd class="col-sm-10">@Model.Reporte.Descripcion</dd>
+
+                                <dt class="col-sm-2">Gravedad</dt>
+                                <dd class="col-sm-10">
+                                    @{
+                                        var gravedadBadgeClass = Model.Reporte.Gravedad switch
+                                        {
+                                            GravedadReporte.Baja => "bg-success",
+                                            GravedadReporte.Media => "bg-warning",
+                                            GravedadReporte.Alta => "bg-danger",
+                                            GravedadReporte.Critica => "bg-danger text-white",
+                                            _ => "bg-secondary"
+                                        };
+                                    }
+                                    <span class="badge @gravedadBadgeClass">@Model.Reporte.Gravedad</span>
+                                </dd>
+                            </dl>
+
+                            @if (Model.Reporte.Fotos.Any())
+                            {
+                                <div class="mt-3">
+                                    <h5>Fotos del Reporte</h5>
+                                    <div class="row g-3">
+                                        @foreach (var foto in Model.Reporte.Fotos)
+                                        {
+                                            <div class="col-md-3">
+                                                <a href="~/@foto" data-lightbox="reporte-fotos" data-title="Foto del reporte">
+                                                    <img src="~/@foto" class="img-fluid rounded" alt="Foto del reporte">
+                                                </a>
+                                            </div>
+                                        }
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+
+            <div class="mt-4">
+                <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-primary">
+                    <i class="bi bi-pencil"></i> Editar
+                </a>
+                <a asp-action="Index" class="btn btn-secondary">
+                    <i class="bi bi-arrow-left"></i> Volver
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet" />
+    <link href="~/lib/lightbox2/css/lightbox.min.css" rel="stylesheet" />
+}
+
+@section Scripts {
+    <script src="~/lib/lightbox2/js/lightbox.min.js"></script>
+    <script>
+        $(document).ready(function() {
+            lightbox.option({
+                'resizeDuration': 200,
+                'wrapAround': true,
+                'albumLabel': "Imagen %1 de %2"
+            });
+        });
+    </script>
+}

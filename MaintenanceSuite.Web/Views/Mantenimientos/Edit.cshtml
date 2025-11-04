@@ -1,0 +1,112 @@
+@model MaintenanceSuite.Web.DTOs.UpdateMantenimientoDTO
+@using MaintenanceSuite.Domain.Enums
+
+@{
+    ViewData["Title"] = "Editar Mantenimiento";
+}
+
+<div class="container-fluid py-4">
+    <div class="card">
+        <div class="card-header">
+            <h2 class="card-title">@ViewData["Title"]</h2>
+        </div>
+        <div class="card-body">
+            <form asp-action="Edit">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="Tipo" class="form-label"></label>
+                            <select asp-for="Tipo" class="form-select" asp-items="Html.GetEnumSelectList<TipoMantenimiento>()">
+                                <option value="">-- Seleccione el tipo --</option>
+                            </select>
+                            <span asp-validation-for="Tipo" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="MototaxiId" class="form-label"></label>
+                            <select asp-for="MototaxiId" class="form-select" asp-items="ViewBag.Mototaxis">
+                                <option value="">-- Seleccione la mototaxi --</option>
+                            </select>
+                            <span asp-validation-for="MototaxiId" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="TecnicoId" class="form-label"></label>
+                            <select asp-for="TecnicoId" class="form-select" asp-items="ViewBag.Tecnicos">
+                                <option value="">-- Seleccione el técnico --</option>
+                            </select>
+                            <span asp-validation-for="TecnicoId" class="text-danger"></span>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group mb-3">
+                            <label asp-for="FechaProgramada" class="form-label"></label>
+                            <input asp-for="FechaProgramada" class="form-control" type="date" />
+                            <span asp-validation-for="FechaProgramada" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="FechaRealizada" class="form-label"></label>
+                            <input asp-for="FechaRealizada" class="form-control" type="date" />
+                            <span asp-validation-for="FechaRealizada" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Costo" class="form-label"></label>
+                            <div class="input-group">
+                                <span class="input-group-text">S/</span>
+                                <input asp-for="Costo" class="form-control" type="number" step="0.01" />
+                            </div>
+                            <span asp-validation-for="Costo" class="text-danger"></span>
+                        </div>
+
+                        <div class="form-group mb-3">
+                            <label asp-for="Estado" class="form-label"></label>
+                            <select asp-for="Estado" class="form-select" asp-items="Html.GetEnumSelectList<EstadoMantenimiento>()">
+                                <option value="">-- Seleccione el estado --</option>
+                            </select>
+                            <span asp-validation-for="Estado" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group mb-3">
+                    <label asp-for="Observaciones" class="form-label"></label>
+                    <textarea asp-for="Observaciones" class="form-control" rows="4"></textarea>
+                    <span asp-validation-for="Observaciones" class="text-danger"></span>
+                </div>
+
+                <div class="form-group mt-4">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-save"></i> Guardar
+                    </button>
+                    <a asp-action="Index" class="btn btn-secondary">
+                        <i class="bi bi-arrow-left"></i> Volver
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet" />
+}
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function() {
+            // Actualizar estado automáticamente cuando se ingresa fecha realizada
+            $('#FechaRealizada').change(function() {
+                if ($(this).val()) {
+                    $('#Estado').val('@((int)EstadoMantenimiento.Completado)');
+                }
+            });
+        });
+    </script>
+}

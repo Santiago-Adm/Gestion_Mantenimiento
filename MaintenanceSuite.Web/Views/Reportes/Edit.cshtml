@@ -1,0 +1,127 @@
+@model MaintenanceSuite.Web.DTOs.UpdateReporteDTO
+@using MaintenanceSuite.Domain.Enums
+
+@{
+    ViewData["Title"] = "Editar Reporte";
+}
+
+<div class="container-fluid py-4">
+    <div class="card">
+        <div class="card-body">
+            <h1 class="card-title">Editar Reporte</h1>
+            <hr />
+
+            <form asp-action="Edit" class="row g-3">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                <input type="hidden" asp-for="Id" />
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="Estado" class="control-label"></label>
+                        <select asp-for="Estado" class="form-select" asp-items="ViewBag.Estados">
+                            <option value="">-- Seleccione un estado --</option>
+                        </select>
+                        <span asp-validation-for="Estado" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="form-group">
+                        <label asp-for="TecnicoAsignadoId" class="control-label"></label>
+                        <div class="input-group">
+                            <select asp-for="TecnicoAsignadoId" class="form-select" asp-items="ViewBag.Tecnicos">
+                                <option value="">-- Sin asignar --</option>
+                            </select>
+                            <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#tecnicosModal">
+                                <i class="bi bi-person-plus"></i>
+                            </button>
+                        </div>
+                        <span asp-validation-for="TecnicoAsignadoId" class="text-danger"></span>
+                    </div>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-group">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="bi bi-save"></i> Guardar
+                        </button>
+                        <a asp-action="Index" class="btn btn-secondary">
+                            <i class="bi bi-arrow-left"></i> Volver
+                        </a>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Técnicos -->
+<div class="modal fade" id="tecnicosModal" tabindex="-1" aria-labelledby="tecnicosModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="tecnicosModalLabel">Asignar Técnico</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-responsive">
+                    <table class="table table-hover" id="tecnicosTable">
+                        <thead>
+                            <tr>
+                                <th>Nombre</th>
+                                <th>Especialidad</th>
+                                <th>Mantenimientos</th>
+                                <th>Reportes</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <!-- Se llenará dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Styles {
+    <link href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css" rel="stylesheet" />
+}
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+    <script>
+        $(document).ready(function() {
+            $('#tecnicosModal').on('show.bs.modal', function () {
+                loadTecnicos();
+            });
+
+            function loadTecnicos() {
+                $.get('@Url.Action("GetTecnicosDisponibles")', function(data) {
+                    const tbody = $('#tecnicosTable tbody');
+                    tbody.empty();
+                    
+                    data.forEach(function(tecnico) {
+                        const tr = $('<tr>');
+                        tr.append($('<td>').text(tecnico.text));
+                        tr.append($('<td>').text(tecnico.especialidad));
+                        tr.append($('<td>').html(`<span class="badge bg-primary">${tecnico.mantenimientosCount}</span>`));
+                        tr.append($('<td>').html(`<span class="badge bg-info">${tecnico.reportesCount}</span>`));
+                        tr.append($('<td>').html(`
+                            <button type="button" class="btn btn-sm btn-success" onclick="asignarTecnico('${tecnico.value}', '${tecnico.text}')">
+                                <i class="bi bi-check-lg"></i> Seleccionar
+                            </button>
+                        `));
+                        tbody.append(tr);
+                    });
+                });
+            }
+        });
+
+        function asignarTecnico(id, nombre) {
+            $('#TecnicoAsignadoId').val(id);
+            $('#tecnicosModal').modal('hide');
+        }
+    </script>
+}
